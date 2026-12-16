@@ -24,13 +24,13 @@ Clone the repository and install requirements:
 	source .venv/bin/activate
 	pip install --upgrade pip
 	pip install torch==2.1.0 torchvision==0.16.0 torchaudio==2.1.0 --index-url https://download.pytorch.org/whl/cu121
-	pip install --no-build-isolation chumpy
+	pip install --no-build-isolation chumpy==0.70
 	pip install \
 	  fvcore==0.1.5.post20221221 commentjson==0.9.0 ConfigArgParse==1.10.2 cyclonedds==11.1.1 \
 	  docutils==0.23.1 easydict==1.15 einops==0.8.2 face_alignment==1.5.0 face-detection-tflite==0.6.0 \
 	  ghapi==2.1.5 imageio==2.38.0 insightface==2.2 ipdb==0.13.13 ipython==8.39.0 kornia==0.8.2 \
 	  loguru==0.8.0 lpips==0.1.4 matplotlib==3.10.9 moderngl==5.13.0 nox==2026.10.20 \
-	  numpy==2.2.6 onnxruntime==1.23.2 open3d==0.20.0 opencv-python==5.1.0.95 \
+	  numpy==1.26.4 ml-dtypes==0.5.4 onnxruntime==1.23.2 open3d==0.20.0 opencv-python==4.11.0.86 \
 	  pandas==2.3.3 Pillow==12.3.0 pyntcloud==0.3.1 pyquaternion==0.9.9 pytest==9.2.0 \
 	  PyYAML==6.0.5 Requests==2.28.1 rich==15.0.0 scipy==1.15.3 setuptools==79.0.1 \
 	  scikit-image==0.25.2 sympy==1.14.0 tensorboardX==2.6.5 tensorflow==2.22.0 \
@@ -39,15 +39,22 @@ Clone the repository and install requirements:
 	pip install --no-index --no-cache-dir pytorch3d==0.7.5 -f https://dl.fbaipublicfiles.com/pytorch3d/packaging/wheels/py310_cu121_pyt210/download.html
 	export TORCH_CUDA_ARCH_LIST="7.5;8.0;8.9"     # Covering T4, A100 and L4
 	pip install --no-build-isolation git+https://github.com/NVlabs/tiny-cuda-nn/@3daa6e5b8b8e0fa17971a1a20acfbb3754494b38#subdirectory=bindings/torch
+	python -m pip check
+	python -c 'import numpy as np, torch; print(torch.from_numpy(np.zeros(1)).cuda().cpu().numpy())'
 
-Compile Instant-NGP. MonoHair's `run.py` locates the Instant-NGP scripts and `pyngp` build directory relative to its own path.
+Keep NumPy on 1.x for PyTorch 2.1.0. To update an existing environment, reinstall the pinned versions of NumPy, ml-dtypes and opencv-python together.
+
+Compile Instant-NGP with the active MonoHair interpreter. If CMake previously selected a different Python version, rerun the configure command below and rebuild the `pyngp` target. MonoHair's `run.py` finds the scripts and Python bindings relative to its own path.
+
 	cd submodules/instant-ngp
 	sudo apt install -y libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev
-	cmake . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+	cmake . -B build \
+	  -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+	  -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+	  -DPython_EXECUTABLE="$VIRTUAL_ENV/bin/python"
 	cmake --build build --config RelWithDebInfo -j
 	cd ../..
-
-	
+	python -B run.py --help
 
 if you have problem with Instant-NGP compile. Please refer their [instruction](https://github.com/NVlabs/instant-ngp)
 
