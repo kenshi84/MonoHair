@@ -17,34 +17,33 @@ In this repository we also give some examples for reconstructing 3D hair from a 
 ## Getting Started ##
 Clone the repository and install requirements:
 
-    git clone https://github.com/KeyuWu-CS/MonoHair.git --recursive
+    git clone -b customize https://github.com/kenshi84/MonoHair.git --recursive
 	cd MonoHair
-	conda create -n MonoHair python==3.10.12
-	conda activate MonoHair
-	pip install torch==1.11.0+cu113 torchvision==0.12.0+cu113 torchaudio==0.11.0 --extra-index-url https://download.pytorch.org/whl/cu113
-	pip install -r requirements.txt
-	
+	pyenv local 3.10
+	python -m venv .venv
+	source .venv/bin/activate
+	pip install --upgrade pip
+	pip install torch==2.1.0 torchvision==0.16.0 torchaudio==2.1.0 --index-url https://download.pytorch.org/whl/cu121
+	pip install --no-build-isolation chumpy
+	pip install \
+	  fvcore==0.1.5.post20221221 commentjson==0.9.0 ConfigArgParse==1.10.2 cyclonedds==11.1.1 \
+	  docutils==0.23.1 easydict==1.15 einops==0.8.2 face_alignment==1.5.0 face-detection-tflite==0.6.0 \
+	  ghapi==2.1.5 imageio==2.38.0 insightface==2.2 ipdb==0.13.13 ipython==8.39.0 kornia==0.8.2 \
+	  loguru==0.8.0 lpips==0.1.4 matplotlib==3.10.9 moderngl==5.13.0 nox==2026.10.20 \
+	  numpy==2.2.6 onnxruntime==1.23.2 open3d==0.20.0 opencv-python==5.1.0.95 \
+	  pandas==2.3.3 Pillow==12.3.0 pyntcloud==0.3.1 pyquaternion==0.9.9 pytest==9.2.0 \
+	  PyYAML==6.0.5 Requests==2.28.1 rich==15.0.0 scipy==1.15.3 setuptools==79.0.1 \
+	  scikit-image==0.25.2 sympy==1.14.0 tensorboardX==2.6.5 tensorflow==2.22.0 \
+	  tensorflow-probability==0.25.0 termcolor==3.3.0 torchmetrics==1.9.0 torchviz==0.0.3 \
+	  tqdm==4.70.2 trimesh==5.2.5 wandb==0.31.3 yacs==0.1.8
+	pip install --no-index --no-cache-dir pytorch3d==0.7.5 -f https://dl.fbaipublicfiles.com/pytorch3d/packaging/wheels/py310_cu121_pyt210/download.html
+	export TORCH_CUDA_ARCH_LIST="7.5;8.0;8.9"     # Covering T4, A100 and L4
+	pip install --no-build-isolation git+https://github.com/NVlabs/tiny-cuda-nn/@3daa6e5b8b8e0fa17971a1a20acfbb3754494b38#subdirectory=bindings/torch
 
-## Dependencies and submodules ##
-
-Install [Pytorch](https://pytorch.org/ "torch"), [Pytorch3d](https://github.com/facebookresearch/pytorch3d) and [tiny-cuda-nn](https://github.com/NVlabs/tiny-cuda-nn). We have tested on Ubuntu 22.04.4, gcc==9.5, python==3.10.12 pytorch==1.11.0, pytorch3d==0.7.2 with CUDA 11.3 on RTX 3090Ti. You can install any version that is compatible with these dependencies. We know torch==1.3.0 have some bug when employing [MODNet](https://github.com/ZHKKKe/MODNet "MODNet").
-
-	# if have problem when install pytorch 3d, you can try to install fvcore: pip install  fvcore==0.1.5.post20220512
-	pip install --no-index --no-cache-dir pytorch3d -f https://dl.fbaipublicfiles.com/pytorch3d/packaging/wheels/py310_cu113_pyt1110/download.html
-	
-
-Initialize submodules of [Instant-NGP](https://github.com/NVlabs/instant-ngp "Instant-NGP"), [MODNet](https://github.com/ZHKKKe/MODNet "MODNet"), [CDGNet](https://github.com/tjpulkl/CDGNet "CDGNet"), [DELTA](https://github.com/yfeng95/DELTA "DELTA") and [face-parsing](https://github.com/zllrunning/face-parsing.PyTorch "face-parsing"). 
-
-    git submodule update --init --recursive
-	pip install git+https://github.com/NVlabs/tiny-cuda-nn/#subdirectory=bindings/torch
-
-If you have problem when install tiny-cuda-nn or pytorch3d, please refer to their repositories.
-
-Compile Instant-NGP and move our modified [run.py](https://github.com/KeyuWu-CS/MonoHair/blob/master/run.py) to instant-ngp/scripts.
-
-	cp run.py submodules/instant-ngp/scripts/
+Compile Instant-NGP. MonoHair's `run.py` locates the Instant-NGP scripts and `pyngp` build directory relative to its own path.
 	cd submodules/instant-ngp
-	cmake . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+	sudo apt install -y libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev
+	cmake . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 	cmake --build build --config RelWithDebInfo -j
 	cd ../..
 

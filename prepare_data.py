@@ -1,9 +1,11 @@
 import os
 import platform
+import subprocess
 import cv2
 from log import log
 import options
 import sys
+from pathlib import Path
 from preprocess_capture_data.calc_masks import calculate_mask
 from preprocess_capture_data.GaborFilter import batch_generate
 from Utils.ingp_utils import generate_ngp_posefrom_cam_params,generate_mvs_pose_from_base_cam, convert_ngp_to_nerf,convert_mesh_to_mvs
@@ -98,16 +100,20 @@ if __name__ == '__main__':
         screenshot_dir = os.path.join(root,'trainning_images/capture_images')
         os.makedirs(screenshot_dir,exist_ok=True)
         save_mesh_path = os.path.join(root,'colmap/base.obj')
-        # cmd = 'python E:/wukeyu/Instant-NGP/instant-ngp-new/instant-ngp/scripts/run.py  --scene={}'.format(scene_path) + ' ' + \
-
-        cmd = 'python submodules/instant-ngp/scripts/run.py  --scene={}'.format(scene_path) +' '+\
-              '--load_snapshot={}'.format(load_snapshot)+ ' ' +\
-              '--screenshot_transforms={}'.format(screenshot_transforms)+ ' '+ \
-              '--screenshot_dir={}'.format(screenshot_dir)+ ' '+ \
-              '--save_mesh={}'.format(save_mesh_path)+ ' '+\
-              '--fov_axis 1'+' '+\
-              '--marching_cubes_density_thresh {}'.format(args.ngp.marching_cubes_density_thresh)
-        os.system(cmd)
+        mono_hair_root = Path(__file__).resolve().parent
+        ngp_runner = mono_hair_root / 'run.py'
+        cmd = [
+            sys.executable,
+            str(ngp_runner),
+            '--scene={}'.format(scene_path),
+            '--load_snapshot={}'.format(load_snapshot),
+            '--screenshot_transforms={}'.format(screenshot_transforms),
+            '--screenshot_dir={}'.format(screenshot_dir),
+            '--save_mesh={}'.format(save_mesh_path),
+            '--fov_axis', '1',
+            '--marching_cubes_density_thresh', str(args.ngp.marching_cubes_density_thresh),
+        ]
+        subprocess.run(cmd, cwd=mono_hair_root, check=True)
         files = os.listdir(screenshot_dir)
         for file in files:
             os.makedirs(os.path.join(root,'imgs',file[:-4]),exist_ok=True)

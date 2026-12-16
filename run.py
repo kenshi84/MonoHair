@@ -10,6 +10,8 @@
 
 import argparse
 import os
+import sys
+from pathlib import Path
 import commentjson as json
 
 import numpy as np
@@ -17,12 +19,15 @@ import numpy as np
 import shutil
 import time
 
+mono_hair_root = Path(__file__).resolve().parent
+ngp_root = mono_hair_root / 'submodules' / 'instant-ngp'
+sys.path.insert(0, str(ngp_root / 'scripts'))
+sys.path.insert(0, str(ngp_root / 'build'))
+
 from common import *
 from scenes import *
 
 from tqdm import tqdm
-pyngp_path = r'E:\wukeyu\Instant-NGP\instant-ngp-new\instant-ngp\build'
-sys.path.append(pyngp_path)
 import pyngp as ngp # noqa
 
 def parse_args():
